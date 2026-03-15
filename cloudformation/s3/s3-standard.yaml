@@ -1,11 +1,36 @@
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-metadata:
-  name: s3-standard
-provisioner: s3.csi.aws.com
-parameters:
-  bucket: my-s3-bucket
-  region: us-east-1
-  storageClass: STANDARD
-reclaimPolicy: Delete
-volumeBindingMode: Immediate
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Reusable CloudFormation template for creating a secure S3 bucket
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: cloudformation
+
+Resources:
+  SecureS3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+
+      VersioningConfiguration:
+        Status: Enabled
+
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+Outputs:
+  BucketName:
+    Description: Name of the created S3 bucket
+    Value: !Ref SecureS3Bucket
+
+  BucketArn:
+    Description: ARN of the created S3 bucket
+    Value: !GetAtt SecureS3Bucket.Arn
